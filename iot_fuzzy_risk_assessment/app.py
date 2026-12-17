@@ -160,9 +160,18 @@ def export_csv():
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["ID","Asset","Vulnerability","Exposure","Impact","Threat likelihood","Score","Severity","Created at","Rationale"])
+    def safe_csv_text(value):
+        """Prevent spreadsheet apps from interpreting exported text as formulas."""
+        text = "" if value is None else str(value)
+        # Leading whitespace/control characters are commonly used to disguise formulas.
+        probe = text.lstrip("\\t\\r\\n ")
+        if probe.startswith(("=", "+", "-", "@")):
+            return "'" + text
+        return text
+
     for r in rows:
-        writer.writerow([r["id"],r["asset_name"],r["vulnerability"],r["exposure"],r["impact"],
-                         r["threat"],r["score"],r["severity"],r["created_at"],r["rationale"]])
+        writer.writerow([r["id"], safe_csv_text(r["asset_name"]), r["vulnerability"],r["exposure"],r["impact"],
+                         r["threat"],r["score"],safe_csv_text(r["severity"]),safe_csv_text(r["created_at"]),safe_csv_text(r["rationale"])])
     return Response("\ufeff" + output.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition":"attachment; filename=iot_risk_assessments.csv"})
 
@@ -266,8 +275,8 @@ def cve_catalog():
                 for row_num, row in enumerate(reader, start=2):
                     normalized = {str(k).strip().lower(): (v or "").strip() for k, v in row.items() if k}
                     cve_id = normalized.get("cve_id", "").upper()
-                    if not cve_id.startswith("CVE-") or len(cve_id) > 30:
-                        raise ValueError(f"Invalid CVE identifier at row {row_num}.")
+                    if not re.fullmatch(r"CVE-\\d{4}-\\d{4,}", cve_id):
+                        raise ValueError(f"Invalid CVE identifier at row {row_num}; expected CVE-YYYY-NNNN.")
                     cvss = float(normalized.get("cvss_score", ""))
                     if not 0 <= cvss <= 10:
                         raise ValueError(f"CVSS score must be 0–10 at row {row_num}.")
