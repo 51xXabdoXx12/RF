@@ -49,6 +49,26 @@ class FlaskApplicationTests(unittest.TestCase):
         response = self.client.post("/api/assess", json={"impact": 3})
         self.assertEqual(response.status_code, 400)
 
+    def test_cve_import_requires_cve_identifier_format(self):
+        import io
+        response = self.client.post("/cve", data={
+            "dataset": (io.BytesIO(b"cve_id,cvss_score\\nCVE-2024-1,7.5\\n"), "records.csv")
+        }, content_type="multipart/form-data")
+        self.assertEqual(response.status_code, 200)
+        with webapp.db() as con:
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM cve_catalog").fetchone()[0], 0)
+
+    def test_csv_export_neutralizes_formula_text(self):
+        with webapp.db() as con:
+            con.execute("""INSERT INTO assessments
+                (asset_name,vulnerability,exposure,impact,threat,score,severity,rationale,recommendations,created_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                ("=1+1", 1, 2, 3, 4, 25, "Low", "\\t=2+2", "[]", "2026-01-01 00:00"))
+        response = self.client.get("/export.csv")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"'=1+1", response.data)
+        self.assertIn(b"'\\t=2+2", response.data)
+
 
 if __name__ == "__main__":
     unittest.main()

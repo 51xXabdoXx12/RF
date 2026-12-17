@@ -1,5 +1,11 @@
 # Changelog
 
+## Follow-up fixes — 2026-12-17
+
+- Enforced the documented `CVE-YYYY-NNNN` identifier format during catalogue imports.
+- Added spreadsheet formula neutralization to text cells in assessment CSV exports.
+- Added Flask integration tests for invalid CVE identifiers and formula-like CSV values; all 15 tests pass.
+
 ## Review and maintenance update — 2026-12-16
 
 - Added finite-number validation so `NaN` and positive/negative infinity cannot enter fuzzy calculations or CSV/API inputs.
