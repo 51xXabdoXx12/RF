@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Sensitivity Analysis · Sentinel{% endblock %}{% block crumb %}Sensitivity Analysis{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">MODEL ROBUSTNESS</div><h1>Sensitivity analysis<span class="accent">.</span></h1><p class="muted">One-factor-at-a-time analysis compares Mamdani and zero-order Sugeno outputs.</p></div><span class="subtle-tag">V3 RESEARCH MODULE</span></div>
+<div class="panel">
+ <div class="panel-head"><div><h2>Baseline scenario</h2><p>Set a reference case. Each factor is then varied independently from 0 to 10.</p></div></div>
+ <form method="post" class="sensitivity-form">
+ {% for key,label in [('vulnerability','Vulnerability'),('exposure','Exposure'),('impact','Impact'),('threat','Threat likelihood')] %}
+ <label class="field"><span>{{ label }} <small>(0–10)</small></span><input type="number" name="{{ key }}" min="0" max="10" step="0.1" value="{{ values[key] }}" required></label>
+ {% endfor %}
+ <label class="field"><span>Step size</span><select name="step"><option value="1" {{ 'selected' if step == 1 else '' }}>1.0</option><option value="0.5" {{ 'selected' if step == 0.5 else '' }}>0.5</option><option value="0.25" {{ 'selected' if step == 0.25 else '' }}>0.25</option></select></label>
+ <button class="btn primary" type="submit">Run sensitivity analysis →</button>
+ </form>
+</div>
+{% if report %}
+<div class="panel"><div class="panel-head"><div><h2>Baseline model outputs</h2><p>All values below are calculated from the submitted baseline scenario.</p></div></div>
+<div class="threshold-grid"><div class="threshold high"><b>Mamdani</b><strong>{{ report.baseline_mamdani.score }}</strong><small>{{ report.baseline_mamdani.severity }}</small></div><div class="threshold moderate"><b>Sugeno</b><strong>{{ report.baseline_sugeno.score }}</strong><small>{{ report.baseline_sugeno.severity }}</small></div></div></div>
+{% for factor in report.factors %}
+<div class="panel"><div class="panel-head"><div><h2>{{ factor.factor|replace('_',' ')|title }}</h2><p>Other inputs held constant at their baseline values</p></div><span class="subtle-tag">Baseline {{ factor.baseline }}/10</span></div>
+<div class="table-scroll"><table><thead><tr><th>INPUT VALUE</th><th>MAMDANI SCORE</th><th>MAMDANI CLASS</th><th>SUGENO SCORE</th><th>SUGENO CLASS</th></tr></thead><tbody>
+{% for p in factor.series %}<tr><td>{{ p.input }}</td><td>{{ p.mamdani_score }}</td><td>{{ p.mamdani_severity }}</td><td>{{ p.sugeno_score }}</td><td>{{ p.sugeno_severity }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endfor %}
+<div class="disclaimer">Method note: this is a deterministic one-factor-at-a-time robustness check, not a causal analysis. Sugeno uses product firing strengths and fixed singleton consequents (20, 40, 65, 90); these are explicit design assumptions. Compare results on an independently expert-labelled dataset before claiming superiority.</div>
+{% endif %}
+{% endblock %}

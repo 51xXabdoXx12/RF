@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}IoT Assets · Sentinel{% endblock %}{% block crumb %}IoT Assets{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">DEVICE INVENTORY</div><h1>IoT assets<span class="accent">.</span></h1><p class="muted">Maintain an inventory of devices included in your risk assessments.</p></div></div>
+<div class="content-grid asset-layout">
+ <div class="panel"><div class="panel-head"><div><h2>Add a device</h2><p>Register an IoT asset in the local inventory</p></div></div>
+ <form method="post" class="form-stack">
+  <label>Device name <input name="name" maxlength="100" placeholder="e.g. Smart CCTV - Floor 2" required></label>
+  <label>Device type <select name="device_type" required><option value="">Select type</option><option>IP Camera</option><option>Sensor</option><option>Smart Lock</option><option>Access Control</option><option>Gateway</option><option>Router</option><option>Medical IoT</option><option>Industrial IoT</option><option>Other</option></select></label>
+  <label>IP address <input name="ip_address" maxlength="45" placeholder="192.168.1.10"></label>
+  <label>Location <input name="location" maxlength="100" placeholder="Building / zone"></label>
+  <label>Owner / team <input name="owner" maxlength="100" placeholder="IT Operations"></label>
+  <button class="btn primary full" type="submit">＋ Add IoT asset</button>
+ </form></div>
+ <div class="panel"><div class="panel-head"><div><h2>Inventory</h2><p>{{ assets|length }} registered device(s)</p></div><span class="subtle-tag">LOCAL DATABASE</span></div>
+ {% if assets %}<div class="asset-list">{% for a in assets %}<div class="asset-item"><div class="device-icon">▣</div><div class="asset-info"><b>{{ a.name }}</b><span>{{ a.device_type }} · {{ a.ip_address or 'No IP recorded' }}</span><small>{{ a.location or 'Location not set' }}{% if a.owner %} · {{ a.owner }}{% endif %}</small></div><form method="post" action="{{ url_for('delete_asset',asset_id=a.id) }}" onsubmit="return confirm('Delete this asset? Assessment history will remain.')"><button class="icon-btn" title="Delete asset" aria-label="Delete asset">×</button></form></div>{% endfor %}</div>{% else %}<div class="empty-state"><b>No assets registered</b><p>Add your first device using the form.</p></div>{% endif %}
+ </div>
+</div>{% endblock %}

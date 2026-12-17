@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Assessment History · Sentinel{% endblock %}{% block crumb %}Assessment History{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h1>Assessment history<span class="accent">.</span></h1><p class="muted">Review previous evaluations and export your results.</p></div><a class="btn secondary" href="{{ url_for('export_csv') }}">↓ Export CSV</a></div>
+<div class="panel table-panel"><div class="panel-head"><div><h2>All assessments</h2><p>{{ items|length }} saved evaluation(s)</p></div></div>
+{% if items %}<div class="table-scroll"><table><thead><tr><th>ID</th><th>ASSET</th><th>VUL</th><th>EXP</th><th>IMP</th><th>THREAT</th><th>SCORE</th><th>SEVERITY</th><th>DATE</th><th></th></tr></thead><tbody>
+{% for a in items %}<tr><td>#{{ a.id }}</td><td><b>{{ a.asset_name }}</b></td><td>{{ "%.1f"|format(a.vulnerability) }}</td><td>{{ "%.1f"|format(a.exposure) }}</td><td>{{ "%.1f"|format(a.impact) }}</td><td>{{ "%.1f"|format(a.threat) }}</td><td><b>{{ "%.1f"|format(a.score) }}</b></td><td><span class="severity-badge {{ a.severity|lower }}">{{ a.severity }}</span></td><td>{{ a.created_at }}</td><td><a class="row-link" href="{{ url_for('assessment_detail',assessment_id=a.id) }}">Open ↗</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><b>No history available</b><p>Run an assessment to create the first record.</p><a href="{{ url_for('assess') }}" class="text-link">Start assessment →</a></div>{% endif %}</div>
+{% endblock %}

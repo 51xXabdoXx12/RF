@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Assessment #{{ item.id }} · Sentinel{% endblock %}{% block crumb %}Assessment result{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ASSESSMENT REPORT · #{{ item.id }}</div><h1>Risk assessment<span class="accent">.</span></h1><p class="muted">{{ item.asset_name }} · {{ item.created_at }}</p></div><a class="btn secondary" href="{{ url_for('history') }}">← Back to history</a></div>
+<div class="result-grid">
+ <div class="panel score-panel"><div class="eyebrow">FUZZY RISK SCORE</div><div class="score-ring {{ item.severity|lower }}"><div><strong>{{ "%.1f"|format(item.score) }}</strong><small>OUT OF 100</small></div></div><span class="severity-badge large {{ item.severity|lower }}">{{ item.severity }} severity</span><p class="muted center">{{ {'Low':'Limited risk indicators.','Moderate':'Some meaningful weaknesses identified.','High':'Elevated risk requiring prompt mitigation.','Critical':'Severe combined risk requiring urgent action.'}[item.severity] }}</p></div>
+ <div class="panel"><div class="panel-head"><div><h2>Input factor profile</h2><p>Values supplied to the fuzzy inference engine</p></div></div>
+ {% for key,label,val in [('vulnerability','Vulnerability',item.vulnerability),('exposure','Network exposure',item.exposure),('impact','Potential impact',item.impact),('threat','Threat likelihood',item.threat)] %}
+ <div class="factor-result"><div><b>{{ label }}</b><strong>{{ "%.1f"|format(val) }}<small>/10</small></strong></div><div class="factor-track"><i style="width:{{ val*10 }}%"></i></div></div>{% endfor %}
+ <div class="model-meta"><span>Inference model</span><b>Mamdani FIS · Centroid defuzzification</b></div></div>
+</div>
+<div class="content-grid result-bottom"><div class="panel"><div class="panel-head"><div><h2>Recommended mitigations</h2><p>Prioritized defensive actions based on the resulting class</p></div></div><ol class="recommendations">{% for r in item.recommendations %}<li><span>{{ loop.index }}</span>{{ r }}</li>{% endfor %}</ol></div>
+<div class="panel"><div class="panel-head"><div><h2>Inference explanation</h2><p>Traceable model inputs and execution summary</p></div></div><ul class="explanation-list">{% for line in item.rationale.split(' | ') %}<li>{{ line }}</li>{% endfor %}</ul><div class="disclaimer">This is a decision-support estimate, not proof of compromise or a substitute for a technical security audit.</div></div></div>
+<div class="action-row"><a class="btn primary" href="{{ url_for('assess') }}">＋ New assessment</a><a class="btn secondary" href="{{ url_for('export_csv') }}">↓ Export CSV history</a></div>
+{% endblock %}

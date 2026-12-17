@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Overview · Sentinel{% endblock %}{% block crumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">THREAT & RISK OVERVIEW</div><h1>Security overview<span class="accent">.</span></h1><p class="muted">A clear view of your IoT environment and its assessed risk posture.</p></div><a class="btn primary" href="{{ url_for('assess') }}">＋ Run assessment</a></div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>REGISTERED ASSETS</span><span class="stat-icon">⌘</span></div><div class="stat-value">{{ assets|length }}</div><div class="stat-foot">Devices tracked in inventory</div></div>
+  <div class="stat-card"><div class="stat-top"><span>ASSESSMENTS RUN</span><span class="stat-icon">◈</span></div><div class="stat-value">{{ total }}</div><div class="stat-foot">Historical risk evaluations</div></div>
+  <div class="stat-card"><div class="stat-top"><span>AVERAGE RISK SCORE</span><span class="stat-icon">⌁</span></div><div class="stat-value">{{ avg }}<small>/100</small></div><div class="stat-foot">Across all saved assessments</div></div>
+  <div class="stat-card"><div class="stat-top"><span>CRITICAL FINDINGS</span><span class="stat-icon danger-text">!</span></div><div class="stat-value danger-text">{{ counts.get('Critical',0) }}</div><div class="stat-foot">Require urgent attention</div></div>
+</div>
+<div class="content-grid">
+ <div class="panel chart-panel"><div class="panel-head"><div><h2>Risk distribution</h2><p>Assessment count by severity level</p></div><span class="subtle-tag">ALL TIME</span></div>
+  {% if total %}<div class="chart-wrap"><div class="donut-chart" style="background:conic-gradient(#38b99a 0 {{ (counts.get('Low',0)/total*100)|round(1) }}%,#e8b75a {{ (counts.get('Low',0)/total*100)|round(1) }}% {{ ((counts.get('Low',0)+counts.get('Moderate',0))/total*100)|round(1) }}%,#ed8a57 {{ ((counts.get('Low',0)+counts.get('Moderate',0))/total*100)|round(1) }}% {{ ((counts.get('Low',0)+counts.get('Moderate',0)+counts.get('High',0))/total*100)|round(1) }}%,#e45d69 {{ ((counts.get('Low',0)+counts.get('Moderate',0)+counts.get('High',0))/total*100)|round(1) }}% 100%)"><div class="donut-hole"><b>{{ total }}</b><small>ASSESSMENTS</small></div></div><div class="donut-legend"><span><i class="low"></i>Low <b>{{ counts.get('Low',0) }}</b></span><span><i class="moderate"></i>Moderate <b>{{ counts.get('Moderate',0) }}</b></span><span><i class="high"></i>High <b>{{ counts.get('High',0) }}</b></span><span><i class="critical"></i>Critical <b>{{ counts.get('Critical',0) }}</b></span></div></div>{% else %}<div class="empty-state"><div class="empty-icon">◌</div><b>No assessments yet</b><p>Run your first fuzzy risk assessment to populate this chart.</p><a href="{{ url_for('assess') }}" class="text-link">Create assessment →</a></div>{% endif %}
+ </div>
+ <div class="panel"><div class="panel-head"><div><h2>Severity guide</h2><p>Risk score interpretation</p></div></div>
+  <div class="severity-list"><div><span class="severity-dot low"></span><b>Low</b><small>0–29</small></div><div><span class="severity-dot moderate"></span><b>Moderate</b><small>30–49</small></div><div><span class="severity-dot high"></span><b>High</b><small>50–71</small></div><div><span class="severity-dot critical"></span><b>Critical</b><small>72–100</small></div></div>
+  <div class="method-note"><span>⌁</span><div><b>Fuzzy decision model</b><p>Mamdani inference · 81 rules · centroid output</p><a href="{{ url_for('model_info') }}">Explore methodology →</a></div></div>
+ </div>
+</div>
+<div class="panel table-panel"><div class="panel-head"><div><h2>Recent assessments</h2><p>Latest risk evaluations in your workspace</p></div><a href="{{ url_for('history') }}" class="text-link">View history →</a></div>
+{% if assessments %}<div class="table-scroll"><table><thead><tr><th>ASSET</th><th>RISK SCORE</th><th>SEVERITY</th><th>DATE</th><th></th></tr></thead><tbody>
+{% for a in assessments %}<tr><td><b>{{ a.asset_name }}</b><small class="cell-sub">Assessment #{{ a.id }}</small></td><td><div class="score-inline"><b>{{ "%.1f"|format(a.score) }}</b><div class="mini-track"><i style="width:{{ a.score }}%"></i></div></div></td><td><span class="severity-badge {{ a.severity|lower }}">{{ a.severity }}</span></td><td>{{ a.created_at }}</td><td><a class="row-link" href="{{ url_for('assessment_detail',assessment_id=a.id) }}">Details ↗</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-row">Your assessment history will appear here.</div>{% endif %}</div>
+{% endblock %}
+{% block scripts %}{% endblock %}

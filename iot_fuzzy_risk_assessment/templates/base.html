@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sentinel IoT Risk{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">S</span><span>sentinel<span class="brand-sub">IOT RISK INTELLIGENCE</span></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span>▦</span> Overview</a>
+      <a class="{{ 'active' if request.endpoint == 'asset_list' else '' }}" href="{{ url_for('asset_list') }}"><span>⌘</span> IoT Assets</a>
+      <a class="{{ 'active' if request.endpoint == 'assess' else '' }}" href="{{ url_for('assess') }}"><span>◈</span> New Assessment</a>
+      <a class="{{ 'active' if request.endpoint == 'history' else '' }}" href="{{ url_for('history') }}"><span>▤</span> Assessment History</a>
+      <a class="{{ 'active' if request.endpoint == 'evaluation' else '' }}" href="{{ url_for('evaluation') }}"><span>▥</span> Model Evaluation</a>
+      <a class="{{ 'active' if request.endpoint == 'sensitivity_page' else '' }}" href="{{ url_for('sensitivity_page') }}"><span>⌁</span> Sensitivity Analysis</a>
+      <a class="{{ 'active' if request.endpoint == 'cve_catalog' else '' }}" href="{{ url_for('cve_catalog') }}"><span>⚑</span> CVE Catalogue</a>
+    </nav>
+    <div class="nav-label model-label">INTELLIGENCE</div>
+    <nav><a class="{{ 'active' if request.endpoint == 'model_info' else '' }}" href="{{ url_for('model_info') }}"><span>⌁</span> Fuzzy Model</a></nav>
+    <div class="sidebar-bottom"><div class="status-dot"></div><div><b>Local engine active</b><small>Offline-ready · SQLite storage</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="breadcrumb">SECURITY OPERATIONS <span>/</span> {% block crumb %}Overview{% endblock %}</div><div class="top-right"><span class="live-pill"><i></i> SYSTEM READY</span><div class="avatar">MH</div></div></header>
+    <section class="page">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+      <footer>Sentinel IoT Risk Intelligence <span>·</span> Academic prototype for defensive risk assessment</footer>
+    </section>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>
